@@ -1,13 +1,13 @@
 {
-  "valutati_il": "2026-12-09T08:09:51+00:00",
+  "valutati_il": "2026-12-09T17:13:09+00:00",
   "settimana": "2026-W49",
   "avvisi": [
     {
-      "specie": "astice",
-      "nome": "Astice",
-      "periodo": "2026-W47",
-      "prezzo_eur_kg": 14.954,
-      "variazione_settimana": -8.02,
+      "specie": "calamaro",
+      "nome": "Calamaro",
+      "periodo": "2026-W48",
+      "prezzo_eur_kg": 9.387,
+      "variazione_settimana": -8.33,
       "it": "Variazione settimanale oltre l'8%",
       "en": "Weekly change above 8%"
     }
