@@ -1,13 +1,10 @@
-"""La newsletter del giovedì, pronta per Brevo, Mailchimp o MailerLite.
+"""Bozze del bollettino prezzi ittici del giovedì in italiano e in inglese.
 
-I testi esistono già: il lede di ogni specie e le voci del bollettino.
-Qui diventano una mail in HTML con stile in linea (è l'unico modo in cui
-i client di posta la mostrano uguale), navy e giallo, tabella di tutte le
-specie e un blocco per le specie con qualcosa da dire. Si incolla nel
-modello del servizio di invio come contenuto HTML.
+Il plugin Newsletter di WordPress sostituisce {unsubscribe_url} al momento
+dell'invio. Se si cambia servizio, adeguare il segnaposto di disiscrizione.
+L'invio è manuale e le due edizioni hanno liste distinte.
 
-Esce in `web/newsletter/<settimana>.html` e `.en.html`, con una versione
-in testo semplice accanto, perché i servizi la chiedono.
+La cartella web/newsletter contiene HTML, testo e oggetto per ogni lingua.
 
     python strumenti/genera_newsletter.py --dati web/data --uscita web/newsletter --sito https://www.pesceinrete.com
 """
@@ -18,27 +15,52 @@ import argparse
 import html
 import json
 from pathlib import Path
+from decimal import Decimal, ROUND_HALF_UP
 
 RADICE = Path(__file__).resolve().parents[1]
 
 T = {
-    "it": {"oggetto": "Dati e mercati · settimana {s}: {primo}", "intro": "I prezzi di riferimento delle specie ittiche, ogni giovedì.",
-           "tabella": "Tutte le specie, questa settimana", "col": ("Specie", "€/kg", "Settimana", "Anno", "Stagione"),
-           "attenzione": "Che cosa merita attenzione", "apri": "Apri la scheda", "piede": "Ricevi questa mail perché ti sei iscritto a Dati e mercati di Pesceinrete. Fonti e metodo sono dichiarati in ogni scheda.",
+    "it": {"oggetto": "Prezzi ittici · Settimana {s} · {primo}", "intro": "Prezzi di riferimento all’esportazione e all’importazione. Il periodo è indicato per ogni prodotto.",
+           "tabella": "Ultimi prezzi disponibili per specie", "col": ("Specie", "€/kg", "Settimana", "Anno", "Stagione"),
+           "attenzione": "Prezzi e volumi", "apri": "Apri la scheda", "piede": "Ricevi questa email perché hai scelto il bollettino prezzi ittici di Pesceinrete. Ogni scheda riporta le fonti e il metodo.",
            "stagione": {"alto": "sopra la norma", "basso": "sotto la norma", "norma": "nella norma", "corto": "storico corto"},
            "radice": "dati-mercati"},
-    "en": {"oggetto": "Market data · week {s}: {primo}", "intro": "Reference prices for seafood species, every Thursday.",
-           "tabella": "All species, this week", "col": ("Species", "€/kg", "Week", "Year", "Season"),
-           "attenzione": "What deserves attention", "apri": "Open the page", "piede": "You receive this email because you subscribed to Pesceinrete Market data. Sources and method are stated on every page.",
+    "en": {"oggetto": "Seafood prices · Week {s} · {primo}", "intro": "Export and import reference prices. Each product is shown with its reporting period.",
+           "tabella": "Latest prices by species", "col": ("Species", "€/kg", "Week", "Year", "Season"),
+           "attenzione": "Prices and volumes", "apri": "View prices and sources", "piede": "You received this email because you subscribed to Pesceinrete’s seafood price bulletin. Each product page sets out the sources and methodology.",
            "stagione": {"alto": "above normal", "basso": "below normal", "norma": "normal", "corto": "short history"},
            "radice": "market-data"},
 }
 
 
+# Percorsi pubblicati in WordPress, distinti dagli ID delle serie.
+SLUG_EN = {
+    "salmone": "salmon", "orata": "sea-bream", "spigola": "sea-bass",
+    "gambero": "shrimp", "polpo": "octopus", "calamaro": "squid",
+    "seppia": "cuttlefish", "astice": "lobster", "pesce_spada": "swordfish",
+}
+
+
+def url_scheda(sito, lingua, prodotto):
+    base = f"{sito.rstrip('/')}/{T[lingua]['radice']}/"
+    slug = SLUG_EN.get(prodotto) if lingua == "en" else prodotto.replace("_", "-")
+    return base + slug + "/" if slug else base
+
+
+def periodo(prodotto, lingua):
+    date = prodotto.get("ultimo_periodo_esteso") or prodotto["ultimo_periodo"]
+    n = prodotto.get("media_settimane")
+    if n and n > 1:
+        return (f"{date} · media mobile di {n} settimane" if lingua == "it"
+                else f"{date} · {n}-week moving average")
+    return date
+
+
 def numero(v, d, lingua):
     if v is None:
         return "n.d." if lingua == "it" else "n/a"
-    s = f"{v:,.{d}f}"
+    valore = Decimal(str(v)).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP)
+    s = f"{valore:,.{d}f}"
     return s.replace(",", "@").replace(".", ",").replace("@", ".") if lingua == "it" else s
 
 
@@ -58,10 +80,11 @@ def componi(indice: dict, prodotti: list[dict], lingua: str, sito: str) -> tuple
     for p in prodotti:
         pc = p["stagionale"].get("percentile"); att = p["stagionale"].get("attendibile")
         chiave = "corto" if (not att or pc is None) else ("alto" if pc >= 80 else ("basso" if pc <= 20 else "norma"))
-        url = f"{sito}/{t['radice']}/{p['id']}/"
+        url = url_scheda(sito, lingua, p["id"])
         righe += (
             f'<tr><td style="padding:10px 8px;border-bottom:1px solid #e3e8ef;font-weight:700;color:#003757">'
-            f'<a href="{url}" style="color:#003757;text-decoration:none">{html.escape(p["nome"])}</a></td>'
+            f'<a href="{url}" style="color:#003757;text-decoration:none">{html.escape(p["nome"])}</a>'
+            f'<br><span style="font-size:12px;font-weight:400;color:#44536a">{html.escape(periodo(p, lingua))}</span></td>'
             f'<td style="padding:10px 8px;border-bottom:1px solid #e3e8ef;text-align:right">{numero(p["prezzo_eur_kg"], 2, lingua)}</td>'
             f'<td style="padding:10px 8px;border-bottom:1px solid #e3e8ef;text-align:right">{segno(p["variazioni"].get("settimana"), lingua)}</td>'
             f'<td style="padding:10px 8px;border-bottom:1px solid #e3e8ef;text-align:right">{segno(p["variazioni"].get("anno"), lingua)}</td>'
@@ -70,24 +93,20 @@ def componi(indice: dict, prodotti: list[dict], lingua: str, sito: str) -> tuple
 
     blocchi, testo_semplice = "", []
     for p in prodotti:
-        voci = p.get("bollettino") or []
-        if not voci and not p.get("lede"):
-            continue
-        url = f"{sito}/{t['radice']}/{p['id']}/"
+        # Il riepilogo usa una sola fonte per i volumi. Le note estese restano nella scheda.
+        url = url_scheda(sito, lingua, p["id"])
         blocchi += (
             f'<h3 style="margin:28px 0 6px;font-size:18px;color:#003757">{html.escape(p["nome"])} · {numero(p["prezzo_eur_kg"], 2, lingua)} €/kg</h3>'
             f'<p style="margin:0 0 8px;font-size:15px;line-height:1.55;color:#1f2933">{html.escape(p.get("lede") or "")}</p>'
         )
-        testo_semplice.append(f"{p['nome']} · {numero(p['prezzo_eur_kg'], 2, lingua)} €/kg\n{p.get('lede') or ''}")
-        for v in voci:
-            blocchi += (f'<p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:#44536a">'
-                        f'<b style="color:#003757">{html.escape(v["titolo"])}.</b> {html.escape(v["testo"])}</p>')
-            testo_semplice.append(f"- {v['titolo']}. {v['testo']}")
+        testo_semplice.append(f"{p['nome']} · {periodo(p, lingua)} · {numero(p['prezzo_eur_kg'], 2, lingua)} €/kg\n{p.get('lede') or ''}")
         blocchi += (f'<p style="margin:0 0 8px"><a href="{url}" style="display:inline-block;background:#1f8dcc;color:#003757;'
                     f'font-weight:800;text-decoration:none;padding:9px 16px;border-radius:8px;font-size:13px;'
                     f'">{t["apri"]}</a></p>')
         testo_semplice.append(url + "\n")
 
+    # Newsletter di WordPress sostituisce il segnaposto per ciascun iscritto.
+    revoca = "Annulla l’iscrizione" if lingua == "it" else "Unsubscribe"
     corpo = f"""<!doctype html><html lang="{lingua}"><head><meta charset="utf-8"><title>{html.escape(oggetto)}</title></head>
 <body style="margin:0;padding:0;background:#e6f6ff;font-family:Manrope,Helvetica,Arial,sans-serif;color:#1f2933">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#e6f6ff"><tr><td align="center" style="padding:24px 12px">
@@ -106,10 +125,10 @@ def componi(indice: dict, prodotti: list[dict], lingua: str, sito: str) -> tuple
     <h2 style="margin:28px 0 0;font-size:18px;color:#003757">{t["attenzione"]}</h2>
     {blocchi}
   </td></tr>
-  <tr><td style="padding:18px 28px;font-size:12px;color:#6b7a90;line-height:1.5">{t["piede"]}</td></tr>
+  <tr><td style="padding:18px 28px;font-size:12px;color:#6b7a90;line-height:1.5">{t["piede"]}<br><a href="{{unsubscribe_url}}" style="color:#003757">{revoca}</a></td></tr>
 </table></td></tr></table></body></html>"""
 
-    semplice = f"{oggetto}\n\n" + "\n\n".join(testo_semplice) + f"\n\n{t['piede']}"
+    semplice = f"{oggetto}\n\n" + "\n\n".join(testo_semplice) + f"\n\n{t['piede']}\n{revoca} · {{unsubscribe_url}}"
     return oggetto, corpo, semplice
 
 
