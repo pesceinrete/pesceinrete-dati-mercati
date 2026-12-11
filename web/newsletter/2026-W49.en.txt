@@ -1,79 +1,58 @@
-Market data · week 49: Atlantic salmon 7.37 €/kg (+2.5%)
+Seafood prices · Week 49 · Atlantic salmon 7.37 €/kg (+2.5%)
 
-Atlantic salmon · 7.37 €/kg
+Atlantic salmon · 30 November - 6 December 2026 · 7.37 €/kg
 Salmon exported from Norway closes week 49 at €7.37/kg, up 2.5% on the week and 4.6% on the month. Against the same period of 2025 the price is 2.3% lower. For early December it is a normal level. Volumes, 26,451 tonnes, are among the highest for the period. Over the last twelve months available, September 2025 to August 2026, Italy imported 65,379 tonnes, 74% of it from Sweden, up 6% on the previous twelve.
 
-- Atlantic salmon: seasonal position has changed. Four weeks ago the price sat in the upper band of the values recorded at this time of year; it now sits in the middle band (percentile 40 over 25 observations from 2021-2025). This is the shift that matters when deciding whether to bring forward or postpone a purchase.
-
-- Volumes outside the usual range. This week's quantities (26,451 tonnes) are above almost all values for the same weeks in recent years (usual range 18,099 to 25,742 tonnes). A volume anomaly often leads the price of the following weeks.
-
-https://www.pesceinrete.com/market-data/salmone/
+https://www.pesceinrete.com/market-data/salmon/
 
 
-Gilt-head sea bream · 5.46 €/kg
+Gilt-head sea bream · 23-29 November 2026 · 5.46 €/kg
 Sea bream imported into Italy from Türkiye closes week 48 at €5.46/kg, up 2.2% on the week and 3.1% on the month. Against the same period of 2025 the price is 12.6% lower. For late November it is a normal level. Volumes, 267 tonnes, are among the highest for the period. Over the last twelve months available, September 2025 to August 2026, Italy imported 40,437 tonnes, 41% of it from Greece, up 7% on the previous twelve.
 
-- Volumes outside the usual range. This week's quantities (267 tonnes) are above almost all values for the same weeks in recent years (usual range 137 to 240 tonnes). A volume anomaly often leads the price of the following weeks.
-
-https://www.pesceinrete.com/market-data/orata/
+https://www.pesceinrete.com/market-data/sea-bream/
 
 
-European sea bass · 7.02 €/kg
+European sea bass · 23-29 November 2026 · 7.02 €/kg
 Sea bass imported into Italy from Türkiye closes week 48 at €7.02/kg, virtually unchanged on the week; on the month it is down 1.5%. Against the same period of 2025 the price is 3.7% lower. For late November it is a normal level. Volumes, 142 tonnes, are among the highest for the period. Over the last twelve months available, September 2025 to August 2026, Italy imported 29,897 tonnes, 50% of it from Greece.
 
-https://www.pesceinrete.com/market-data/spigola/
+https://www.pesceinrete.com/market-data/sea-bass/
 
 
-Shrimp · 5.45 €/kg
+Shrimp · 23-29 November 2026 · 5.45 €/kg
 Shrimp imported into Italy from Ecuador closes week 48 at €5.45/kg, up 6.3% on the week and 2.8% on the month. Against the same period of 2025 the price is 5.3% lower. For late November it is a low price: cheaper than 86% of the comparable weeks of the last three years. Over the last twelve months available, September 2025 to August 2026, Italy imported 85,818 tonnes, 50% of it from Ecuador.
 
-- The source has revised weeks already published. 1 weeks were revised: 2026-W45. The figures on the page are the updated ones. The archive also keeps the previous values, so a comparison made last week can still be reconstructed.
-
-https://www.pesceinrete.com/market-data/gambero/
+https://www.pesceinrete.com/market-data/shrimp/
 
 
-Octopus · 11.20 €/kg
+Octopus · 23-29 November 2026 · 11.20 €/kg
 Octopus imported into Italy from Morocco closes week 48 at €11.20/kg, slightly down 1.2% on the week, though above a month ago by 7.5%. Against the same period of 2025 the price is 13.1% lower. For late November it is a normal level. Over the last twelve months available, September 2025 to August 2026, Italy imported 49,172 tonnes, 24% of it from Morocco, up 4% on the previous twelve.
 
-- The source has revised weeks already published. 2 weeks were revised: 2025-W19, 2026-W47. The figures on the page are the updated ones. The archive also keeps the previous values, so a comparison made last week can still be reconstructed.
-
-https://www.pesceinrete.com/market-data/polpo/
+https://www.pesceinrete.com/market-data/octopus/
 
 
-Squid · 9.39 €/kg
+Squid · 23-29 November 2026 · 9.39 €/kg
 Squid imported into Italy closes week 48 at €9.39/kg, down 8.3% on the week and 15.0% on the month. Against the same period of 2025 the price is 4.9% lower. For late November it is a normal level. Over the last twelve months available, September 2025 to August 2026, Italy imported 60,706 tonnes, 17% of it from Morocco, down 4% on the previous twelve.
 
-- Squid: seasonal position has changed. Four weeks ago the price sat in the upper band of the values recorded at this time of year; it now sits in the middle band (percentile 64 over 14 observations from 2023-2025). This is the shift that matters when deciding whether to bring forward or postpone a purchase.
-
-https://www.pesceinrete.com/market-data/calamaro/
+https://www.pesceinrete.com/market-data/squid/
 
 
-Cuttlefish · 7.11 €/kg
+Cuttlefish · 23-29 November 2026 · 4-week moving average · 7.11 €/kg
 Cuttlefish imported into Italy closes week 48 at €7.11/kg on a 4-week average, slightly up 0.7% on the week. Against the same period of 2025 the price is 9.2% lower. For late November it is a normal level. Over the last twelve months available, September 2025 to August 2026, Italy imported 12,298 tonnes, 22% of it from Senegal.
 
-- The source has revised weeks already published. 1 weeks were revised: 2026-W45. The figures on the page are the updated ones. The archive also keeps the previous values, so a comparison made last week can still be reconstructed.
-
-https://www.pesceinrete.com/market-data/seppia/
+https://www.pesceinrete.com/market-data/cuttlefish/
 
 
-Lobster · 15.47 €/kg
+Lobster · 23-29 November 2026 · 15.47 €/kg
 Lobster imported into Italy closes week 48 at €15.47/kg, up 3.7% on the week, though below a month ago by 15.3%. Against the same period of 2025 the price is 12.3% lower. For late November it is the lowest level of the last three years. Volumes, 69 tonnes, are among the highest for the period. Over the last twelve months available, September 2025 to August 2026, Italy imported 2,897 tonnes, 49% of it from United States, up 4% on the previous twelve.
 
-- The source has revised weeks already published. 1 weeks were revised: 2026-W47. The figures on the page are the updated ones. The archive also keeps the previous values, so a comparison made last week can still be reconstructed.
-
-https://www.pesceinrete.com/market-data/astice/
+https://www.pesceinrete.com/market-data/lobster/
 
 
-Swordfish · 12.35 €/kg
+Swordfish · 23-29 November 2026 · 12.35 €/kg
 Swordfish imported into Italy closes week 48 at €12.35/kg, down 5.1% on the week, though above a month ago by 2.9%. Against the same period of 2025 the price is 8.9% higher. For late November it is a normal level. Volumes, 16 tonnes, are among the lowest for the period. Over the last twelve months available, September 2025 to August 2026, Italy imported 20,592 tonnes, 66% of it from Spain, up 9% on the previous twelve.
 
-- Swordfish: seasonal position has changed. Four weeks ago the price sat in the upper band of the values recorded at this time of year; it now sits in the middle band (percentile 79 over 14 observations from 2023-2025). This is the shift that matters when deciding whether to bring forward or postpone a purchase.
-
-- Volumes outside the usual range. This week's quantities (16 tonnes) are below almost all values for the same weeks in recent years (usual range 18 to 34 tonnes). A volume anomaly often leads the price of the following weeks.
-
-- The source has revised weeks already published. 1 weeks were revised: 2026-W46. The figures on the page are the updated ones. The archive also keeps the previous values, so a comparison made last week can still be reconstructed.
-
-https://www.pesceinrete.com/market-data/pesce_spada/
+https://www.pesceinrete.com/market-data/swordfish/
 
 
-You receive this email because you subscribed to Pesceinrete Market data. Sources and method are stated on every page.
+You received this email because you subscribed to Pesceinrete’s seafood price bulletin. Each product page sets out the sources and methodology.
+Unsubscribe · {unsubscribe_url}
