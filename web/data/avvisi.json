@@ -1,13 +1,13 @@
 {
-  "valutati_il": "2026-12-11T17:04:38+00:00",
+  "valutati_il": "2026-12-14T17:15:40+00:00",
   "settimana": "2026-W49",
   "avvisi": [
     {
-      "specie": "calamaro",
-      "nome": "Calamaro",
-      "periodo": "2026-W48",
-      "prezzo_eur_kg": 9.387,
-      "variazione_settimana": -8.33,
+      "specie": "polpo",
+      "nome": "Polpo",
+      "periodo": "2026-W49",
+      "prezzo_eur_kg": 10.226,
+      "variazione_settimana": -8.67,
       "it": "Variazione settimanale oltre l'8%",
       "en": "Weekly change above 8%"
     }
