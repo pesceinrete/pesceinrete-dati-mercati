@@ -104,6 +104,11 @@ BOLLETTINO = {
             "prezzo delle settimane seguenti."
         ),
         "sopra": "sopra", "sotto": "sotto",
+        "revisione_titolo": "La fonte ha rivisto i dati di una settimana",
+        "revisione_testo": (
+            "La revisione riguarda la settimana {elenco}. La pagina riporta i dati "
+            "aggiornati. L’archivio conserva anche i valori precedenti."
+        ),
         "revisioni_titolo": "La fonte ha corretto settimane già pubblicate",
         "revisioni_testo": (
             "Sono state riviste {n} settimane: {elenco}{altre} I valori in pagina sono "
@@ -152,6 +157,11 @@ BOLLETTINO = {
             "A volume anomaly often leads the price of the following weeks."
         ),
         "sopra": "above", "sotto": "below",
+        "revisione_titolo": "The source has revised one week’s figures",
+        "revisione_testo": (
+            "The revision covers week {elenco}. This page shows the updated figures. "
+            "The previous figures remain available in the archive."
+        ),
         "revisioni_titolo": "The source has revised weeks already published",
         "revisioni_testo": (
             "{n} weeks were revised: {elenco}{altre} The figures on the page are the updated "

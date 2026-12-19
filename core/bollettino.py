@@ -248,10 +248,11 @@ def _regola_revisioni(bollettino, revisioni):
         return
     periodi = sorted({r["periodo"] for r in recenti})
     t = BOLLETTINO[bollettino.lingua]
+    chiave = "revisione" if len(periodi) == 1 else "revisioni"
     bollettino.voci.append(
         Osservazione(
-            titolo=t["revisioni_titolo"],
-            testo=t["revisioni_testo"].format(
+            titolo=t[chiave + "_titolo"],
+            testo=t[chiave + "_testo"].format(
                 n=len(periodi), elenco=", ".join(periodi[:8]),
                 altre=t["altre"] if len(periodi) > 8 else t["punto"],
             ),
