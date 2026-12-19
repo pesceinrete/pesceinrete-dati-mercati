@@ -1,8 +1,8 @@
 # Week 2026-W49
 
-## The source has revised weeks already published
+## The source has revised one week’s figures
 
-1 weeks were revised: 2026-W47. The figures on the page are the updated ones. The archive also keeps the previous values, so a comparison made last week can still be reconstructed.
+The revision covers week 2026-W47. This page shows the updated figures. The previous figures remain available in the archive.
 
 ---
 

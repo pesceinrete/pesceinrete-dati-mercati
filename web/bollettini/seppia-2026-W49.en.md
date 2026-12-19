@@ -4,9 +4,9 @@
 
 This week's quantities (43 tonnes) are below almost all values for the same weeks in recent years (usual range 57 to 380 tonnes). A volume anomaly often leads the price of the following weeks.
 
-## The source has revised weeks already published
+## The source has revised one week’s figures
 
-1 weeks were revised: 2026-W45. The figures on the page are the updated ones. The archive also keeps the previous values, so a comparison made last week can still be reconstructed.
+The revision covers week 2026-W45. This page shows the updated figures. The previous figures remain available in the archive.
 
 ---
 

@@ -4,9 +4,9 @@
 
 Four weeks ago the price sat in the middle band of the values recorded at this time of year; it now sits in the lower band (percentile 7 over 14 observations from 2023-2025). This is the shift that matters when deciding whether to bring forward or postpone a purchase.
 
-## The source has revised weeks already published
+## The source has revised one week’s figures
 
-1 weeks were revised: 2026-W45. The figures on the page are the updated ones. The archive also keeps the previous values, so a comparison made last week can still be reconstructed.
+The revision covers week 2026-W45. This page shows the updated figures. The previous figures remain available in the archive.
 
 ---
 
