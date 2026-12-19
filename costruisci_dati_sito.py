@@ -164,7 +164,9 @@ def componi_prodotto(archivio: Archivio, scheda: dict, dimostrativo: bool, lingu
         "prezzo_origine": valore_a(in_origine, ultima),
         "cambio": arrotonda(disponibili[-1].get("cambio"), 4),
         "volume_tonnellate": arrotonda(disponibili[-1].get("quantita"), 1),
-        "variazioni": {c: arrotonda(v, 2) for c, v in variazioni.items()},
+        # Le variazioni sono percentuali. Le arrotonda una sola volta chi le
+        # visualizza: passare da −0,546 a −0,55 e poi a −0,6 falserebbe il dato.
+        "variazioni": variazioni,
         "stagionale": {
             "percentile": arrotonda(stagionale.percentile, 1),
             "lettura": stagionale.lettura(lingua),
