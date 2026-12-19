@@ -88,6 +88,11 @@ def _da_paese(nome: str) -> str:
     return ("dalla " if nome in femminili else "dal ") + nome
 
 
+def _from_country(country: str) -> str:
+    article = "the " if country in ("United States", "United Kingdom", "Netherlands") else ""
+    return "from " + article + country
+
+
 def _numero(valore: float, decimali: int, lingua: str) -> str:
     from decimal import ROUND_HALF_UP, Decimal
     arrotondato = Decimal(repr(float(abs(valore)))).quantize(Decimal(1).scaleb(-decimali), rounding=ROUND_HALF_UP)
@@ -139,11 +144,13 @@ def lede(
         if fonte == "eumofa" and provenienza and not provenienza.startswith("tutte"):
             dove += " " + _da_paese(provenienza)
         verbo = "chiudono" if plurale else "chiude"
-        media = f" di media sulle ultime {media_settimane} settimane" if media_settimane else ""
-        frasi.append(
-            f"{soggetto} {dove} {verbo} la settimana {settimana} a {_numero(prezzo_eur, 2, lingua)} €/kg{media}"
-            + _movimento_it(v_sett, v_mese, pari) + "."
-        )
+        prezzo = _numero(prezzo_eur, 2, lingua) + " €/kg"
+        if media_settimane:
+            apertura = (f"{soggetto} {dove} {verbo} la settimana {settimana} con un prezzo medio "
+                        f"di {prezzo}, ponderato sui volumi delle ultime {media_settimane} settimane")
+        else:
+            apertura = f"{soggetto} {dove} {verbo} la settimana {settimana} a {prezzo}"
+        frasi.append(apertura + _movimento_it(v_sett, v_mese, pari) + ".")
         if v_anno is not None and abs(v_anno) >= 1:
             sopra = v_anno > 0
             frasi.append(
@@ -154,7 +161,10 @@ def lede(
                  f"{'+' if sopra else '−'}{_numero(v_anno, 1, lingua)}%.")
             )
         frasi.append(_stagione_it(stagionale, periodo))
-        if volumi and volumi_percentile is not None:
+        if media_settimane and volumi is not None:
+            frasi.append(f"Nella sola settimana {settimana} le importazioni sono state "
+                         f"di {_numero(volumi, 1, lingua)} tonnellate.")
+        elif volumi and volumi_percentile is not None:
             if volumi_percentile >= 85:
                 frasi.append(f"I volumi, {_numero(volumi, 0, lingua)} tonnellate, sono tra i più alti del periodo.")
             elif volumi_percentile <= 15:
@@ -184,13 +194,15 @@ def lede(
         "eumofa": "imported into Italy",
     }.get(fonte, "")
     if fonte == "eumofa" and provenienza and not provenienza.startswith("all "):
-        dove += " from " + provenienza
+        dove += " " + _from_country(provenienza)
     verbo = "close" if plurale else "closes"
-    media = f" on a {media_settimane}-week average" if media_settimane else ""
-    frasi.append(
-        f"{soggetto} {dove} {verbo} week {settimana} at €{_numero(prezzo_eur, 2, lingua)}/kg{media}"
-        + _movimento_en(v_sett, v_mese, pari) + "."
-    )
+    prezzo = f"€{_numero(prezzo_eur, 2, lingua)}/kg"
+    if media_settimane:
+        apertura = (f"In week {settimana}, the {media_settimane}-week volume-weighted average "
+                    f"price of {soggetto.lower()} {dove} was {prezzo}")
+    else:
+        apertura = f"{soggetto} {dove} {verbo} week {settimana} at {prezzo}"
+    frasi.append(apertura + _movimento_en(v_sett, v_mese, pari) + ".")
     if v_anno is not None and abs(v_anno) >= 1:
         sopra = v_anno > 0
         frasi.append(
@@ -198,7 +210,9 @@ def lede(
             f"{'higher' if sopra else 'lower'}."
         )
     frasi.append(_stagione_en(stagionale, periodo))
-    if volumi and volumi_percentile is not None:
+    if media_settimane and volumi is not None:
+        frasi.append(f"Imports in week {settimana} alone totalled {_numero(volumi, 1, lingua)} tonnes.")
+    elif volumi and volumi_percentile is not None:
         if volumi_percentile >= 85:
             frasi.append(f"Volumes, {_numero(volumi, 0, lingua)} tonnes, are among the highest for the period.")
         elif volumi_percentile <= 15:
@@ -211,7 +225,7 @@ def lede(
             intervallo = f" available, {flussi['primo_mese_esteso']} to {flussi['ultimo_mese_esteso']},"
         testo = f"Over the last twelve months{intervallo} Italy imported {_numero(d['tonnellate'], 0, lingua)} tonnes"
         if principale:
-            testo += f", {_numero(principale['quota'], 0, lingua)}% of it from {principale['paese']}"
+            testo += f", {_numero(principale['quota'], 0, lingua)}% {_from_country(principale['paese'])}"
         if d.get("delta_tonnellate") is not None and abs(d["delta_tonnellate"]) >= 3:
             testo += (f", {'up' if d['delta_tonnellate'] > 0 else 'down'} "
                       f"{_numero(d['delta_tonnellate'], 0, lingua)}% on the previous twelve")
