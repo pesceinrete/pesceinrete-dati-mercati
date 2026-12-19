@@ -83,12 +83,39 @@ def collega(url, settimana, lingua, posizione):
     return urlunsplit(parti._replace(query=utm))
 
 
+def date_settimana(prodotto):
+    data = prodotto.get("ultimo_periodo_esteso")
+    return data.replace("-", "–") if data else prodotto["ultimo_periodo"]
+
+
+def introduzione(prodotti, lingua):
+    gruppi = {}
+    for p in prodotti:
+        gruppi.setdefault(p["ultimo_periodo"], []).append(p)
+    if len(gruppi) == 1:
+        return T[lingua]["intro"]
+    # Se una settimana raccoglie la maggioranza delle specie, basta nominare
+    # le altre. Le date provengono dalle schede, anche a cavallo di due anni.
+    periodi = []
+    for gruppo in sorted(gruppi.values(), key=len):
+        if len(gruppo) > len(prodotti) / 2:
+            specie = "altre specie" if lingua == "it" else "other species"
+        else:
+            specie = ", ".join(nome(p, lingua) for p in gruppo)
+        periodi.append(f"{specie} ({date_settimana(gruppo[0])})")
+    return " · ".join(periodi) + ". " + T[lingua]["intro"]
+
+
 def periodo(prodotto, lingua):
-    data = prodotto.get("ultimo_periodo_esteso") or prodotto["ultimo_periodo"]
+    data = date_settimana(prodotto)
     n = prodotto.get("media_settimane")
     if n and n > 1:
-        return (f"{data} · media mobile di {n} settimane" if lingua == "it"
-                else f"{data} · {n}-week moving average")
+        settimana = int(prodotto["ultimo_periodo"][6:])
+        if lingua == "it":
+            return (f"Prezzo medio ponderato sui volumi delle ultime {n} settimane. "
+                    f"Volume della sola settimana {settimana} ({data}).")
+        return (f"The price is a {n}-week volume-weighted moving average. "
+                f"Volume covers week {settimana} only ({data}).")
     return data
 
 
@@ -209,7 +236,8 @@ def componi(indice: dict, prodotti: list[dict], lingua: str, sito: str) -> tuple
     primo = max(prodotti, key=lambda p: p['ultimo_periodo'])
     settimana = primo["ultimo_periodo"]
     numero_settimana = settimana[6:]
-    date = (primo.get("ultimo_periodo_esteso") or settimana).replace(" - ", " – ")
+    date = date_settimana(primo)
+    intro = introduzione(prodotti, lingua)
     numero_edizione = f"{t['settimana']} {numero_settimana}"
     oggetto = f"{t['titolo']} · {numero_edizione} · {nome(primo, lingua)} {numero(primo['prezzo_eur_kg'], 2, lingua)} €/kg ({segno(primo['variazioni'].get('settimana'), lingua)})"
     apertura, anteprima = testata(prodotti, lingua, settimana, sito)
@@ -263,7 +291,7 @@ a:focus-visible{{outline:2px solid #1F8DCC;outline-offset:2px}}
 </td></tr>
 <tr><td class="pad" style="{STILE}padding:21px 24px 17px">
 <h2 style="margin:0 0 5px;color:{NAVY};font-size:22px;line-height:29px;font-weight:800;letter-spacing:-.6px">{t['sezione']}</h2>
-<p style="margin:0;font-size:14px;line-height:21px;color:{MUTED}">{t['intro']}</p></td></tr>
+<p style="margin:0;font-size:14px;line-height:21px;color:{MUTED}">{html.escape(intro)}</p></td></tr>
 {''.join(blocchi)}
 <tr><td class="pad" style="padding:6px 24px 24px;{STILE}">
 <table {TABELLA}><tr><td align="center" style="background:{LINK};border-radius:8px" bgcolor="{LINK}">
@@ -275,7 +303,7 @@ a:focus-visible{{outline:2px solid #1F8DCC;outline-offset:2px}}
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table></body></html>"""
-    semplice = "\n\n".join([oggetto, date, anteprima, t["intro"], *testi,
+    semplice = "\n\n".join([oggetto, date, anteprima, intro, *testi,
                             t["pulsante"] + "\n" + indice_url, t["note"],
                             t["piede"] + "\n" + t["revoca"] + " · {unsubscribe_url}"])
     return oggetto, corpo, semplice
