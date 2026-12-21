@@ -1,15 +1,5 @@
 {
-  "valutati_il": "2026-12-21T15:34:15+00:00",
+  "valutati_il": "2026-12-21T16:53:40+00:00",
   "settimana": "2026-W50",
-  "avvisi": [
-    {
-      "specie": "polpo",
-      "nome": "Polpo",
-      "periodo": "2026-W49",
-      "prezzo_eur_kg": 10.226,
-      "variazione_settimana": -8.669031645179,
-      "it": "Variazione settimanale oltre l'8%",
-      "en": "Weekly change above 8%"
-    }
-  ]
+  "avvisi": []
 }
