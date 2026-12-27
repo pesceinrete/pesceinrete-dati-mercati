@@ -62,3 +62,58 @@ def test_revisione_di_una_sola_settimana(lingua):
 def test_provenienza_in_inglese():
     assert redazione._from_country("United States") == "from the United States"
     assert redazione._from_country("Canada") == "from Canada"
+
+
+@pytest.mark.parametrize("lingua", ["it", "en"])
+@pytest.mark.parametrize("prezzo,cambio,atteso", [
+    (80.81, 10.7822, "7.49"),  # W51: 7.494759... non deve passare per 7.495
+    (17.075, 1, "17.08"),      # mezzo centesimo esatto
+])
+def test_prezzo_dalla_fonte_alla_newsletter(tmp_path, lingua, prezzo, cambio, atteso):
+    from strumenti.genera_newsletter import componi
+
+    scheda = per_id("salmone")
+    archivio = Archivio(tmp_path / "cambio.sqlite")
+    try:
+        for chiave, valore, unita in (("serie", prezzo, "NOK/kg"), ("cambio", cambio, "NOK/EUR")):
+            serie = scheda["prezzo"][chiave]
+            archivio.registra_serie(id=serie, prodotto="salmone", mercato="Norvegia",
+                                    fase="Export", indicatore="Prezzo", unita=unita,
+                                    valuta="NOK", frequenza="settimanale", fonte="Test")
+            archivio.carica(serie, [Osservazione(p, valore, 100) for p in
+                                     ("2025-W51", "2026-W50", "2026-W51")])
+        prodotto, sintesi, _ = componi_prodotto(archivio, scheda, False, lingua)
+    finally:
+        archivio.db.close()
+
+    esatto = prezzo / cambio
+    assert prodotto["prezzo_eur_kg"] == esatto
+    assert prodotto["storico"][-1]["eur"] == esatto
+    for anno in ("anno_corrente", "anno_precedente"):
+        assert prodotto[anno]["punti"][-1]["valore"] == esatto
+    if lingua == "it":
+        atteso = atteso.replace(".", ",")
+    assert atteso in prodotto["lede"]
+    assert atteso in sintesi.split("<table")[0]
+    assert f"<td>2026-W51</td><td>{atteso}</td>" in sintesi
+    oggetto, html, testo = componi({}, [prodotto], lingua, "https://www.pesceinrete.com")
+    assert atteso in oggetto
+    assert atteso in html.split("<body", 1)[1]
+    assert atteso in testo.split("\n", 1)[1]
+
+
+@pytest.mark.parametrize("cambio", [None, 0, -1])
+def test_senza_cambio_valido_non_si_pubblicano_corone_come_euro(tmp_path, cambio):
+    scheda = per_id("salmone")
+    archivio = Archivio(tmp_path / "senza-cambio.sqlite")
+    try:
+        for tipo, valore in (("serie", 80.81), ("cambio", cambio)):
+            serie = scheda["prezzo"][tipo]
+            archivio.registra_serie(id=serie, prodotto="salmone", mercato="Norvegia",
+                                    fase="Export", indicatore="Prezzo", unita="NOK",
+                                    valuta="NOK", frequenza="settimanale", fonte="Test")
+            if valore is not None:
+                archivio.carica(serie, [Osservazione("2026-W51", valore)])
+        assert componi_prodotto(archivio, scheda, False) == (None, None, None)
+    finally:
+        archivio.db.close()
