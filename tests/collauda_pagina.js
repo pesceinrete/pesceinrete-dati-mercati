@@ -51,13 +51,14 @@ function testo(id) {
 setTimeout(() => {
   console.log("\nApertura della pagina");
   verifica("nessun errore di esecuzione", errori.length === 0, errori.join(" | "));
-  verifica(
-    "prezzo in apertura",
-    testo("pir-prezzo").startsWith(
-      lingua === "en" ? prodotto.prezzo_eur_kg.toFixed(2) : prodotto.prezzo_eur_kg.toFixed(2).replace(".", ",")
-    ),
-    testo("pir-prezzo")
-  );
+  const prezzoAtteso = new Intl.NumberFormat(lingua === "en" ? "en-GB" : "it-IT", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2,
+  }).format(prodotto.prezzo_eur_kg);
+  verifica("prezzo in apertura", testo("pir-prezzo").startsWith(prezzoAtteso), testo("pir-prezzo"));
+  const campoBase = doc.getElementById("pir-base");
+  verifica("riferimento del calcolatore in centesimi", campoBase.value === "" &&
+    campoBase.placeholder === prezzoAtteso && campoBase.validity.valid);
+  verifica("prezzo di partenza del calcolatore", testo("pir-passi").includes(prezzoAtteso));
   verifica("settimana pubblicata", testo("pir-settimana").includes(prodotto.ultimo_periodo.slice(6)));
   verifica("lettura stagionale", testo("pir-badge") === prodotto.stagionale.lettura);
   verifica(
