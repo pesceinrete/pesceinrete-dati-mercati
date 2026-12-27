@@ -88,15 +88,16 @@ def componi_prodotto(archivio: Archivio, scheda: dict, dimostrativo: bool, lingu
     if media_settimane:
         in_origine = metrics.media_ponderata_mobile(in_origine, media_settimane)
 
-    cambi = {}
     if riferimenti.get("cambio"):
         cambi = {
             o["periodo"]: o["valore"]
             for o in archivio.osservazioni(riferimenti["cambio"])
-            if o.get("valore")
+            if o.get("valore") is not None and o["valore"] > 0
         }
-
-    in_euro = metrics.converti(in_origine, cambi) if cambi else [dict(o) for o in in_origine]
+        # Anche a serie BCE vuota, le corone non sono prezzi in euro.
+        in_euro = metrics.converti(in_origine, cambi)
+    else:
+        in_euro = [dict(o) for o in in_origine]
     disponibili = [o for o in in_euro if o.get("valore") is not None]
     if not disponibili:
         return None, None, None
@@ -160,9 +161,11 @@ def componi_prodotto(archivio: Archivio, scheda: dict, dimostrativo: bool, lingu
         },
         "ultimo_periodo": ultima,
         "ultimo_periodo_esteso": periodo_esteso(ultima, lingua),
-        "prezzo_eur_kg": arrotonda(disponibili[-1]["valore"], 3),
+        # Conserva la precisione della serie anche per storico e grafici.
+        # Arrotondare prima ai millesimi può spostare il prezzo di un centesimo.
+        "prezzo_eur_kg": disponibili[-1]["valore"],
         "prezzo_origine": valore_a(in_origine, ultima),
-        "cambio": arrotonda(disponibili[-1].get("cambio"), 4),
+        "cambio": disponibili[-1].get("cambio"),
         "volume_tonnellate": arrotonda(disponibili[-1].get("quantita"), 1),
         # Le variazioni sono percentuali. Le arrotonda una sola volta chi le
         # visualizza: passare da −0,546 a −0,55 e poi a −0,6 falserebbe il dato.
@@ -172,9 +175,9 @@ def componi_prodotto(archivio: Archivio, scheda: dict, dimostrativo: bool, lingu
             "lettura": stagionale.lettura(lingua),
             "osservazioni": stagionale.osservazioni_confronto,
             "anni": stagionale.anni_usati,
-            "minimo": arrotonda(stagionale.minimo, 3),
-            "mediana": arrotonda(stagionale.mediana, 3),
-            "massimo": arrotonda(stagionale.massimo, 3),
+            "minimo": stagionale.minimo,
+            "mediana": stagionale.mediana,
+            "massimo": stagionale.massimo,
             "attendibile": stagionale.attendibile,
         },
         "stagionale_al_netto": {
@@ -185,9 +188,9 @@ def componi_prodotto(archivio: Archivio, scheda: dict, dimostrativo: bool, lingu
         "banda_stagionale": [
             {
                 "settimana": settimana,
-                "minimo": arrotonda(v["minimo"], 3),
-                "mediana": arrotonda(v["mediana"], 3),
-                "massimo": arrotonda(v["massimo"], 3),
+                "minimo": v["minimo"],
+                "mediana": v["mediana"],
+                "massimo": v["massimo"],
                 "osservazioni": v["osservazioni"],
             }
             for settimana, v in banda.items()
@@ -197,7 +200,7 @@ def componi_prodotto(archivio: Archivio, scheda: dict, dimostrativo: bool, lingu
             "punti": [
                 {
                     "settimana": isoweek.scomponi(o["periodo"])[1],
-                    "valore": arrotonda(o["valore"], 3),
+                    "valore": o["valore"],
                 }
                 for o in disponibili
                 if isoweek.scomponi(o["periodo"])[0] == anno_corrente
@@ -208,14 +211,14 @@ def componi_prodotto(archivio: Archivio, scheda: dict, dimostrativo: bool, lingu
             "punti": [
                 {
                     "settimana": isoweek.scomponi(o["periodo"])[1],
-                    "valore": arrotonda(o["valore"], 3),
+                    "valore": o["valore"],
                 }
                 for o in disponibili
                 if isoweek.scomponi(o["periodo"])[0] == anno_corrente - 1
             ],
         },
         "ultime_52_settimane": {
-            "prezzo_medio_ponderato": arrotonda(ultime_52.prezzo_medio_ponderato, 3),
+            "prezzo_medio_ponderato": ultime_52.prezzo_medio_ponderato,
             "volume_totale": ultime_52.volume_totale,
             "settimane_usate": ultime_52.settimane_usate,
             "avvertenze": ultime_52.avvertenze,
@@ -223,10 +226,10 @@ def componi_prodotto(archivio: Archivio, scheda: dict, dimostrativo: bool, lingu
         "storico": [
             {
                 "periodo": o["periodo"],
-                "eur": arrotonda(o.get("valore"), 3),
+                "eur": o.get("valore"),
                 "origine": valore_a(in_origine, o["periodo"]),
                 "tonnellate": arrotonda(o.get("quantita"), 1) if con_volumi else None,
-                "cambio": arrotonda(o.get("cambio"), 4),
+                "cambio": o.get("cambio"),
             }
             for o in in_euro
             if isoweek.scomponi(o["periodo"])[0] >= anno_corrente - ANNI_IN_PAGINA
@@ -534,7 +537,7 @@ def arrotonda(valore, decimali):
 def valore_a(serie: list[dict], periodo: str):
     for o in serie:
         if o["periodo"] == periodo and o.get("valore") is not None:
-            return round(o["valore"], 3)
+            return o["valore"]
     return None
 
 
