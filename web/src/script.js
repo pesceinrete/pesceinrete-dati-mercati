@@ -1058,7 +1058,10 @@ function mostraProdotto(stato){
     applicaFinestra(52);
   }
 
-  document.getElementById("pir-base").value=P.prezzo_eur_kg;
+  // Mostra i centesimi e usa il valore integrale finché non si inserisce un prezzo.
+  var campoBase=document.getElementById("pir-base");
+  campoBase.value="";
+  campoBase.placeholder=num(P.prezzo_eur_kg,2);
   scriviLavorazioni();
   scriviCalcolo();
   scriviMetodo();
