@@ -1,5 +1,15 @@
 {
-  "valutati_il": "2026-12-29T15:06:56+00:00",
-  "settimana": "2026-W51",
-  "avvisi": []
+  "valutati_il": "2026-12-30T14:26:43+00:00",
+  "settimana": "2026-W52",
+  "avvisi": [
+    {
+      "specie": "salmone",
+      "nome": "Salmone atlantico",
+      "periodo": "2026-W52",
+      "prezzo_eur_kg": 8.44623573787058,
+      "variazione_settimana": 12.695214667576002,
+      "it": "Variazione settimanale oltre l'8%",
+      "en": "Weekly change above 8%"
+    }
+  ]
 }
