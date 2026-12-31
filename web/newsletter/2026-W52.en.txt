@@ -1,78 +1,50 @@
-Seafood prices · Week 52 · Atlantic salmon 8.45 €/kg (+12.7%)
+Seafood prices | Atlantic salmon €8.45/kg (+12.7%) · Week 52
 
+Week 52 · Brief update · 21–27 December 2026
+
+Norway’s average salmon export price rose by 12.7% week on week. Export volumes fell by 44.1%, from 27,430 to 15,344 tonnes. The price was 3.4% lower than in the same week last year.
+
+Price changes in per cent. Volumes in tonnes.
+
+Atlantic salmon · €8.45/kg
+Fresh or chilled · Norwegian exports
 21–27 December 2026
-
-Atlantic salmon +12.7%
-
-Atlantic salmon (21–27 December 2026) · other species (7–13 December 2026). Changes from the previous week and the same week last year. Volumes in tonnes.
-
-Atlantic salmon · 8.45 €/kg
-Fresh · Norwegian exports
-21–27 December 2026
-Week +12.7% · Year −3.4% · Volume 15,344 t
-Within the seasonal range
+Weekly change +12.7% · Annual change −3.4% · Volume 15,344 t
+Price within the seasonal range
 https://www.pesceinrete.com/market-data/salmon/?utm_source=newsletter_pesceinrete&utm_medium=email&utm_campaign=bollettino_prezzi_2026_w52_en&utm_content=scheda_salmone
 
-Gilthead sea bream · 5.35 €/kg
-Fresh · Imports from Türkiye
-7–13 December 2026
-Week −2.0% · Year −16.3% · Volume 311.5 t
-Within the seasonal range
+Other species
+
+The latest complete figures for Italian imports of these species cover 7–13 December 2026. Each link takes you to the latest data available from EUMOFA.
+
+Gilthead sea bream
 https://www.pesceinrete.com/market-data/sea-bream/?utm_source=newsletter_pesceinrete&utm_medium=email&utm_campaign=bollettino_prezzi_2026_w52_en&utm_content=scheda_orata
 
-European sea bass · 7.19 €/kg
-Fresh · Imports from Türkiye
-7–13 December 2026
-Week −0.8% · Year −3.4% · Volume 137.5 t
-Within the seasonal range
+European sea bass
 https://www.pesceinrete.com/market-data/sea-bass/?utm_source=newsletter_pesceinrete&utm_medium=email&utm_campaign=bollettino_prezzi_2026_w52_en&utm_content=scheda_spigola
 
-Shrimp · 5.17 €/kg
-Frozen · Imports from Ecuador
-7–13 December 2026
-Week −3.5% · Year −5.6% · Volume 1,068.6 t
-Below the seasonal range
+Shrimp
 https://www.pesceinrete.com/market-data/shrimp/?utm_source=newsletter_pesceinrete&utm_medium=email&utm_campaign=bollettino_prezzi_2026_w52_en&utm_content=scheda_gambero
 
-Octopus · 10.45 €/kg
-Imports from Morocco
-7–13 December 2026
-Week +2.2% · Year — · Volume 1.6 t
-Within the seasonal range
+Octopus
 https://www.pesceinrete.com/market-data/octopus/?utm_source=newsletter_pesceinrete&utm_medium=email&utm_campaign=bollettino_prezzi_2026_w52_en&utm_content=scheda_polpo
 
-Squid · 9.12 €/kg
-Frozen · Non-EU imports
-7–13 December 2026
-Week −6.7% · Year −6.4% · Volume 170.4 t
-Within the seasonal range
+Squid
 https://www.pesceinrete.com/market-data/squid/?utm_source=newsletter_pesceinrete&utm_medium=email&utm_campaign=bollettino_prezzi_2026_w52_en&utm_content=scheda_calamaro
 
-Cuttlefish · 7.48 €/kg
-Frozen · Non-EU imports
-The price is a 4-week volume-weighted moving average. Volume covers week 50 only (7–13 December 2026).
-Week +2.8% · Year +1.8% · Volume 263.3 t
-Within the seasonal range
+Cuttlefish
 https://www.pesceinrete.com/market-data/cuttlefish/?utm_source=newsletter_pesceinrete&utm_medium=email&utm_campaign=bollettino_prezzi_2026_w52_en&utm_content=scheda_seppia
 
-Lobster · 16.71 €/kg
-Live · Non-EU imports
-7–13 December 2026
-Week +7.4% · Year −0.3% · Volume 94.4 t
-Below the seasonal range
+Lobster
 https://www.pesceinrete.com/market-data/lobster/?utm_source=newsletter_pesceinrete&utm_medium=email&utm_campaign=bollettino_prezzi_2026_w52_en&utm_content=scheda_astice
 
-Swordfish · 12.52 €/kg
-Fresh fillets and loins · Non-EU imports
-7–13 December 2026
-Week −2.4% · Year +0.7% · Volume 19.9 t
-Within the seasonal range
+Swordfish
 https://www.pesceinrete.com/market-data/swordfish/?utm_source=newsletter_pesceinrete&utm_medium=email&utm_campaign=bollettino_prezzi_2026_w52_en&utm_content=scheda_pesce_spada
 
 Explore seafood prices
 https://www.pesceinrete.com/market-data/?utm_source=newsletter_pesceinrete&utm_medium=email&utm_campaign=bollettino_prezzi_2026_w52_en&utm_content=osservatorio_pulsante
 
-Salmon prices are average Norwegian export prices (SSB). Other prices are the average customs value per kg of Italian imports from outside the EU (EUMOFA). Each product page lists the sources and methodology.
+For salmon, we use Norway’s average export price (SSB). For other species, we use the average customs value per kg of Italian imports from outside the EU (EUMOFA). Each product page gives the sources and methodology.
 
 You received this email because you subscribed to Pesceinrete’s seafood price bulletin.
 Unsubscribe · {unsubscribe_url}
