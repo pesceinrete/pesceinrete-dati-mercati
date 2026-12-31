@@ -29,11 +29,10 @@ NAVY, TEXT, MUTED, LINK = "#0C344D", "#203C4A", "#506875", "#006879"
 T = {
     "it": {
         "titolo": "Prezzi ittici", "settimana": "Settimana", "rubrica": "Dati e mercati",
-        "apertura": "Le maggiori variazioni settimanali",
         "sezione": "Prezzi e volumi", "scheda": "Apri scheda",
-        "col": ("Settimana", "Anno", "Volume"),
-        "intro": "Variazioni rispetto alla settimana precedente e a un anno fa. Volumi in tonnellate.",
-        "stagione": ("Nella norma stagionale", "Sopra la norma stagionale", "Sotto la norma stagionale", "Storico limitato"),
+        "col": ("Var. settimanale", "Var. annuale", "Volume"),
+        "intro": "Variazioni di prezzo in percentuale. Volumi in tonnellate.",
+        "stagione": ("Prezzo nella norma stagionale", "Prezzo sopra la norma stagionale", "Prezzo sotto la norma stagionale", "Storico limitato"),
         "pulsante": "Apri l’Osservatorio prezzi",
         "note": "Per il salmone, prezzo medio all’esportazione dalla Norvegia (SSB). Per le altre specie, valore medio dichiarato in dogana per kg importato in Italia da Paesi extra UE (EUMOFA). Le schede riportano fonti e metodo.",
         "piede": "Ricevi questa email perché hai scelto il bollettino prezzi ittici di Pesceinrete.",
@@ -41,13 +40,12 @@ T = {
     },
     "en": {
         "titolo": "Seafood prices", "settimana": "Week", "rubrica": "Market data",
-        "apertura": "Biggest weekly price changes",
         "sezione": "Prices and volumes", "scheda": "View data",
-        "col": ("Week", "Year", "Volume"),
-        "intro": "Changes from the previous week and the same week last year. Volumes in tonnes.",
-        "stagione": ("Within the seasonal range", "Above the seasonal range", "Below the seasonal range", "Limited history"),
+        "col": ("Weekly change", "Annual change", "Volume"),
+        "intro": "Price changes in per cent. Volumes in tonnes.",
+        "stagione": ("Price within the seasonal range", "Price above the seasonal range", "Price below the seasonal range", "Limited price history"),
         "pulsante": "Explore seafood prices",
-        "note": "Salmon prices are average Norwegian export prices (SSB). Other prices are the average customs value per kg of Italian imports from outside the EU (EUMOFA). Each product page lists the sources and methodology.",
+        "note": "For salmon, we use Norway’s average export price (SSB). For other species, we use the average customs value per kg of Italian imports from outside the EU (EUMOFA). Each product page gives the sources and methodology.",
         "piede": "You received this email because you subscribed to Pesceinrete’s seafood price bulletin.",
         "revoca": "Unsubscribe", "radice": "market-data",
     },
@@ -62,14 +60,14 @@ SLUG_EN = {
 # Una dicitura è riutilizzabile solo finché identifica la stessa serie.
 MERCATI = {
     "ssb.laks.fersk.prezzo": ("Fresco o refrigerato · Esportazioni norvegesi", "Fresh or chilled · Norwegian exports"),
-    "eumofa.it.import.orata.tr.settimanale": ("Fresca · Import dalla Turchia", "Fresh · Imports from Türkiye"),
-    "eumofa.it.import.spigola.tr.settimanale": ("Fresca · Import dalla Turchia", "Fresh · Imports from Türkiye"),
-    "eumofa.it.import.gambero.ec.settimanale": ("Congelato · Import dall’Ecuador", "Frozen · Imports from Ecuador"),
-    "eumofa.it.import.polpo.ma.settimanale": ("Import dal Marocco", "Imports from Morocco"),
-    "eumofa.it.import.calamaro.world.settimanale": ("Congelato · Import extra UE", "Frozen · Non-EU imports"),
-    "eumofa.it.import.seppia.world.settimanale": ("Congelata · Import extra UE", "Frozen · Non-EU imports"),
-    "eumofa.it.import.astice.world.settimanale": ("Vivo · Import extra UE", "Live · Non-EU imports"),
-    "eumofa.it.import.pesce_spada.world.settimanale": ("Filetti e lombi freschi · Import extra UE", "Fresh fillets and loins · Non-EU imports"),
+    "eumofa.it.import.orata.tr.settimanale": ("Fresca · Import dalla Turchia", "Fresh · Italian imports from Türkiye"),
+    "eumofa.it.import.spigola.tr.settimanale": ("Fresca · Import dalla Turchia", "Fresh · Italian imports from Türkiye"),
+    "eumofa.it.import.gambero.ec.settimanale": ("Congelato · Import dall’Ecuador", "Frozen · Italian imports from Ecuador"),
+    "eumofa.it.import.polpo.ma.settimanale": ("Import dal Marocco", "Italian imports from Morocco"),
+    "eumofa.it.import.calamaro.world.settimanale": ("Congelato · Import extra UE", "Frozen · Italian imports from outside the EU"),
+    "eumofa.it.import.seppia.world.settimanale": ("Congelata · Import extra UE", "Frozen · Italian imports from outside the EU"),
+    "eumofa.it.import.astice.world.settimanale": ("Vivo · Import extra UE", "Live · Italian imports from outside the EU"),
+    "eumofa.it.import.pesce_spada.world.settimanale": ("Filetti e lombi freschi · Import extra UE", "Fresh fillets and loins · Italian imports from outside the EU"),
 }
 
 
@@ -156,7 +154,7 @@ def arrotonda(v):
 def segno(v, lingua):
     x = arrotonda(v)
     if x is None:
-        return "—"
+        return "n.d." if lingua == "it" else "n/a"
     return ("+" if x > 0 else ("−" if x < 0 else "")) + numero(abs(x), 1, lingua) + "%"
 
 
@@ -173,41 +171,130 @@ def fascia(p, lingua):
     return T[lingua]["stagione"][i]
 
 
-def evidenza(prodotti, settimana):
-    # Il confronto in apertura riguarda soltanto la settimana del numero.
-    candidati = [(p, arrotonda(p["variazioni"].get("settimana"))) for p in prodotti
-                 if p["ultimo_periodo"] == settimana and p.get("prezzo_eur_kg") is not None]
-    rialzi = [(p, v) for p, v in candidati if v is not None and v > 0]
-    cali = [(p, v) for p, v in candidati if v is not None and v < 0]
-    scelti = []
-    if rialzi:
-        scelti.append(max(rialzi, key=lambda x: x[1]))
-    if cali:
-        scelti.append(min(cali, key=lambda x: x[1]))
-    return scelti
+# Nelle sintesi distinguiamo prodotti, origini e presentazioni come nelle schede.
+# In italiano la preposizione è inclusa per evitare articoli automatici errati.
+NOMI_IMPORT = {
+    "orata": ("dell’orata fresca dalla Turchia", "fresh gilthead sea bream from Türkiye"),
+    "spigola": ("della spigola fresca dalla Turchia", "fresh European sea bass from Türkiye"),
+    "gambero": ("del gambero congelato dall’Ecuador", "frozen shrimp from Ecuador"),
+    "polpo": ("del polpo dal Marocco", "octopus from Morocco"),
+    "calamaro": ("del calamaro congelato", "frozen squid"),
+    "astice": ("dell’astice vivo", "live lobster"),
+    "pesce_spada": ("dei filetti e lombi freschi di pesce spada", "fresh swordfish fillets and loins"),
+}
 
 
-def testata(prodotti, lingua, settimana, sito):
-    t = T[lingua]
-    scelti = evidenza(prodotti, settimana)
-    if not scelti:
-        return "", t["intro"]
-    preheader = " · ".join(f"{nome(p, lingua)} {segno(v, lingua)}" for p, v in scelti)
-    celle = []
-    for i, (p, v) in enumerate(scelti):
-        colore = "#76E5CF" if v > 0 else "#FFB39E"
-        url = collega(url_scheda(sito, lingua, p["id"]), settimana, lingua, "apertura_" + p["id"])
-        bordo = "border-left:1px solid #406074;padding-left:17px" if i else "padding-right:10px"
-        celle.append(f"""<td width="{100 // len(scelti)}%" valign="top" style="{bordo}">
+def sintesi_dogana(prodotti, lingua):
+    """Metti in evidenza i due segni in un solo periodo, mai una media mobile."""
+    gruppi = {}
+    for p in prodotti:
+        if p["id"] in NOMI_IMPORT and not p.get("media_settimane") and not periodo_accorpato(p):
+            x = arrotonda(p["variazioni"].get("settimana"))
+            if x is not None:
+                gruppi.setdefault(p["ultimo_periodo"], []).append((p, x))
+    if not gruppi:
+        return ""
+    gruppo = gruppi[max(gruppi)]
+    su, giu = max(gruppo, key=lambda a: a[1]), min(gruppo, key=lambda a: a[1])
+    periodo_dati = date_settimana(gruppo[0][0])
+    movimenti = []
+    for p, x in ([su] if su[1] > 0 else []) + ([giu] if giu[1] < 0 else []):
+        it, en = NOMI_IMPORT[p["id"]]
+        if lingua == "it":
+            movimento = "il rialzo" if x > 0 else "il calo"
+            movimenti.append(f"{movimento} {it} ({segno(x, lingua)})")
+        else:
+            verbo = "rose" if x > 0 else "fell"
+            movimenti.append(f"{verbo} by {numero(abs(x), 1, lingua)}% for {en}")
+    if not movimenti:
+        return ""
+    if lingua == "it":
+        verbo = "spiccano" if len(movimenti) > 1 else "spicca"
+        return (f"Tra le importazioni italiane da Paesi extra UE ({periodo_dati}) "
+                f"{verbo} " + " e ".join(movimenti) + ".")
+    return (f"For Italian imports from outside the EU ({periodo_dati}), average values per kg "
+            + " and ".join(movimenti) + ".")
+
+
+def percentuale_it(x):
+    cifra = numero(abs(x), 1, "it")
+    articolo = "dell’" if re.match(r"^(?:8|1,|11,|1[.])", cifra) else "del "
+    return articolo + cifra + "%"
+
+
+def sintesi_salmone(p, lingua, breve):
+    """Confronta solo settimane esatte. Un dato annuale non sostituisce la base mancante."""
+    it = lingua == "it"
+    frasi = []
+    week = p["ultimo_periodo"]
+    cambio = arrotonda(p["variazioni"]["settimana"])
+    if not cambio:
+        frasi.append("Il prezzo medio del salmone all’esportazione dalla Norvegia è stabile sulla settimana."
+                     if it else "Norway’s average salmon export price was stable week on week.")
+    else:
+        if it:
+            verbo = "sale" if cambio > 0 else "scende"
+            frasi.append(f"Il prezzo medio del salmone all’esportazione dalla Norvegia {verbo} "
+                         f"{percentuale_it(cambio)} in una settimana.")
+        else:
+            verbo = "rose" if cambio > 0 else "fell"
+            frasi.append(f"Norway’s average salmon export price {verbo} by {numero(abs(cambio), 1, lingua)}% week on week.")
+    precedente = (lunedi(week) - timedelta(days=7)).strftime("%G-W%V")
+    vol = p["volume_tonnellate"]
+    base = next((r.get("tonnellate") for r in p["storico"] if r["periodo"] == precedente), None)
+    if breve and type(base) in (float, int) and math.isfinite(base) and base > 0:
+        delta = arrotonda((Decimal(str(vol)) / Decimal(str(base)) - 1) * 100)
+        def tonnellate(n):
+            return numero(n, 0 if float(n).is_integer() else 1, lingua)
+        prima, ora = tonnellate(base), tonnellate(vol)
+        if delta and prima != ora:
+            if it:
+                verbo = "salgono" if delta > 0 else "scendono"
+                frasi.append(f"I volumi esportati {verbo} {percentuale_it(delta)}, "
+                             f"da {prima} a {ora} tonnellate.")
+            else:
+                verbo = "rose" if delta > 0 else "fell"
+                frasi.append(f"Export volumes {verbo} by {numero(abs(delta), 1, lingua)}%, "
+                             f"from {prima} to {ora} tonnes.")
+    anno = arrotonda(p["variazioni"].get("anno"))
+    if anno is not None:
+        w53 = week.endswith("W53")
+        scorso = int(week[:4]) - 1
+        if it:
+            confronto = f"alla settimana 52 del {scorso}" if w53 else "a un anno fa"
+            direzione = "superiore" if anno > 0 else "inferiore"
+            confronto_prezzo = f"{direzione} {percentuale_it(anno)}" if anno else "stabile"
+            if cambio and not breve and cambio * anno < 0:
+                frasi[-1] = frasi[-1][:-1] + f", ma resta {confronto_prezzo} rispetto {confronto}."
+            else:
+                frasi.append(f"Il prezzo è {confronto_prezzo} rispetto {confronto}.")
+        else:
+            confronto = f"week 52 of {scorso}" if w53 else "the same week last year"
+            direzione = "higher" if anno > 0 else "lower"
+            valore = f"{numero(abs(anno), 1, lingua)}% {direzione} than in" if anno else "broadly unchanged from"
+            if cambio and not breve and cambio * anno < 0:
+                frasi[-1] = frasi[-1][:-1] + f" but was {valore} {confronto}."
+            else:
+                frasi.append(f"The price was {valore} {confronto}.")
+    return " ".join(frasi)
+
+
+def testata(p, lingua, settimana, sito):
+    it = lingua == "it"
+    x = arrotonda(p["variazioni"]["settimana"])
+    prezzo = numero(p["prezzo_eur_kg"], 2, lingua)
+    valore = f"{prezzo} €/kg" if it else f"€{prezzo}/kg"
+    colore = "#76E5CF" if x > 0 else "#FFB39E" if x < 0 else "#FFFFFF"
+    url = collega(url_scheda(sito, lingua, p["id"]), settimana, lingua, "apertura_" + p["id"])
+    mercato = "Export norvegese" if it else "Norwegian exports"
+    base = "in una settimana" if it else "week on week"
+    return f"""<div style="border-top:1px solid #406074;margin-top:16px;padding-top:13px">
 <a style="display:block;text-decoration:none;color:#ffffff;{STILE}" href="{html.escape(url)}">
-<span style="font-size:16px;line-height:23px;font-weight:700">{html.escape(nome(p, lingua))}</span><br>
-<span class="move" style="font-size:32px;line-height:41px;font-weight:800;letter-spacing:-1px;color:{colore}">{segno(v, lingua)}</span></a>
-</td>""")
-    titolo = t["apertura"]
-    if sum(p["ultimo_periodo"] == settimana for p in prodotti) == 1:
-        titolo = "Variazione settimanale" if lingua == "it" else "Weekly price change"
-    return f"""<div style="border-top:1px solid #406074;padding:14px 0 9px;margin-top:18px;font-size:14px;line-height:20px;color:#DBEAF3">{titolo}</div>
-<table {TABELLA}><tr>{''.join(celle)}</tr></table>""", preheader
+<span style="font-size:17px;line-height:24px;font-weight:800">{html.escape(nome(p, lingua))}</span>
+<span style="color:#DBEAF3;font-size:14px;line-height:22px"> · {mercato}</span><br>
+<span class="move" style="white-space:nowrap;font-size:29px;line-height:41px;font-weight:800;letter-spacing:-.7px">{valore}</span>
+<span class="move" style="white-space:nowrap;padding-left:9px;font-size:29px;line-height:41px;font-weight:800;letter-spacing:-.7px;color:{colore}">{segno(x, lingua)}</span>
+<span style="color:#DBEAF3;font-size:14px;line-height:20px;white-space:nowrap">{base}</span></a></div>"""
 
 
 def statistiche(p, lingua):
@@ -234,7 +321,8 @@ def scheda(p, lingua, settimana, sito):
     t = T[lingua]
     specie = nome(p, lingua)
     prezzo = numero(p.get("prezzo_eur_kg"), 2, lingua)
-    prezzo_esteso = prezzo + " €/kg"
+    prezzo_esteso = prezzo + " €/kg" if lingua == "it" else "€" + prezzo + "/kg"
+    cifra, unita = (prezzo, " €/kg") if lingua == "it" else ("€" + prezzo, "/kg")
     serie = p.get("serie") or {}
     mercato = MERCATI.get(serie.get("id"), ("", ""))[int(lingua == "en")] or serie.get("mercato", "")
     dati, riga = statistiche(p, lingua)
@@ -246,7 +334,7 @@ def scheda(p, lingua, settimana, sito):
 <table {TABELLA}><tr><td style="padding:19px 0 4px;border-top:1px solid #D5E4E9">
 <table {TABELLA}><tr>
 <td valign="top" style="padding-right:7px;{STILE}"><h3 class="name" style="margin:0;color:{NAVY};font-size:20px;line-height:27px;font-weight:800;letter-spacing:-.55px">{html.escape(specie)}</h3></td>
-<td align="right" valign="top" style="{STILE}white-space:nowrap;line-height:26px"><strong class="price" style="font-size:22px;color:{NAVY};font-weight:800;letter-spacing:-.7px">{prezzo}</strong> <span style="font-size:13px;font-weight:600;color:{MUTED}">€/kg</span></td>
+<td align="right" valign="top" style="{STILE}white-space:nowrap;line-height:26px"><strong class="price" style="font-size:22px;color:{NAVY};font-weight:800;letter-spacing:-.7px">{cifra}</strong><span style="font-size:13px;font-weight:600;color:{MUTED}">{unita}</span></td>
 </tr></table>
 <div style="color:{MUTED};font-size:14px;line-height:20px;padding:3px 0 12px">{html.escape(mercato)}{periodo_breve}</div>
 {dati}
@@ -282,14 +370,14 @@ def seleziona(prodotti):
 def archivio(rimandi, lingua, settimana, sito):
     """Conserva i link previsti da Newsletter senza riproporre prezzi datati."""
     it = lingua == "it"
-    titolo = "Le altre specie nell’Osservatorio" if it else "Other species in the price tracker"
+    titolo = "Le altre specie nell’Osservatorio" if it else "Other species"
     if any(periodo_accorpato(p) for p in rimandi):
         nota = ("A cavallo dell’anno EUMOFA accorpa i dati doganali della settimana 53 e della prima settimana del nuovo anno. Le schede riportano le serie disponibili."
                 if it else "At the turn of the year, EUMOFA combines customs data for week 53 with the first week of the new year. See the latest figures for each species below.")
     else:
         date = ", ".join(sorted({date_settimana(p) for p in rimandi}))
-        nota = (f"Ultimi dati doganali completi per queste specie al momento dell’uscita ({date}). Le schede si aggiornano con le nuove rilevazioni EUMOFA."
-                if it else f"The latest complete customs figures for these species cover {date}. The links below take you to the latest data as EUMOFA releases them.")
+        nota = (f"Per le importazioni italiane gli ultimi dati completi coprono il periodo {date}. Le schede si aggiornano a ogni nuova rilevazione EUMOFA."
+                if it else f"The latest complete figures for Italian imports of these species cover {date}. Each link takes you to the latest data available from EUMOFA.")
     celle, testi = [], [titolo, nota]
     for p in rimandi:
         label = nome(p, lingua)
@@ -315,14 +403,6 @@ def componi(indice: dict, prodotti: list[dict], lingua: str, sito: str) -> tuple
     date = date_settimana(primo)
     attuali, rimandi = seleziona(prodotti)
     it = lingua == "it"
-    intro = introduzione(attuali, lingua)
-    if numero_settimana == "53":
-        anno = int(settimana[:4]) - 1
-        intro = (f"Per il salmone, confronto con la settimana precedente e con la settimana 52 del {anno}. Volumi in tonnellate."
-                 if it else f"Salmon prices are compared with the previous week and week 52 of {anno}. Volumes in tonnes.")
-        if len(attuali) > 1:
-            intro += (" Le date delle altre specie sono indicate nelle singole schede." if it else
-                      " Each of the other species has its own reference dates below.")
     # Evita confronti della seconda settimana con il periodo doganale accorpato.
     def base_accorpata(p):
         return (p["id"] != "salmone" and 2 <= int(p["ultimo_periodo"][-2:])
@@ -331,19 +411,34 @@ def componi(indice: dict, prodotti: list[dict], lingua: str, sito: str) -> tuple
     if any(base_accorpata(p) for p in attuali):
         attuali = [dict(p, variazioni={**p["variazioni"], "settimana": None})
                    if base_accorpata(p) else p for p in attuali]
-        intro += (" Il trattino indica un confronto non disponibile o non omogeneo." if it else
-                  " A dash indicates missing or non-comparable data.")
-    numero_edizione = f"{t['settimana']} {numero_settimana}"
-    variazione = segno(primo["variazioni"].get("settimana"), lingua)
+    intro = t["intro"]
+    if numero_settimana == "53" and primo["variazioni"].get("anno") is None:
+        anno_base = int(settimana[:4]) - 1
+        intro += (f" Per il salmone manca il confronto con la settimana 52 del {anno_base}." if it else
+                  f" No comparison is available for salmon with week 52 of {anno_base}.")
+    if any(p["variazioni"].get(k) is None for p in attuali for k in ("settimana", "anno")):
+        intro += (" Con n.d. si indica un confronto non disponibile o tra periodi non omogenei." if it else
+                  " The label n/a indicates missing or non-comparable figures.")
+    variazione = segno(primo["variazioni"]["settimana"], lingua)
     prezzo = numero(primo["prezzo_eur_kg"], 2, lingua)
-    focus = f"{nome(primo, lingua)} {prezzo} €/kg" if it else f"{nome(primo, lingua)} €{prezzo}/kg"
-    if variazione != "—":
-        focus += f" ({variazione})"
+    focus = f"Salmone a {prezzo} €/kg" if it else f"Atlantic salmon €{prezzo}/kg"
+    numero_edizione = f"{t['settimana']} {numero_settimana}"
+    oggetto = f"{t['titolo']} | {focus} ({variazione}) · {numero_edizione}"
     etichetta = ("Edizione breve" if it else "Brief update") if rimandi else ""
-    oggetto = " · ".join(filter(None, (t["titolo"], numero_edizione, etichetta, focus)))
     if etichetta:
         numero_edizione += " · " + etichetta
-    apertura, anteprima = testata(attuali, lingua, settimana, sito)
+    apertura = testata(primo, lingua, settimana, sito)
+    dogana = sintesi_dogana(attuali, lingua)
+    # Con settimane diverse, datare anche le serie senza un movimento da segnalare.
+    if not dogana or len({p["ultimo_periodo"] for p in attuali if p["id"] != "salmone"}) > 1:
+        intro = introduzione(attuali, lingua) + intro[len(t["intro"]):]
+    salmone = sintesi_salmone(primo, lingua, bool(rimandi))
+    sintesi = " ".join(filter(None, (salmone, dogana)))
+    # La prima frase dell’aggiornamento breve riprende il dato già in oggetto.
+    dettaglio = salmone.partition(". ")[2] if rimandi else ""
+    anteprima = " · ".join(filter(None, (etichetta, dogana or dettaglio or salmone or date)))
+    evidenza = (f'<p style="margin:0 0 17px;color:{TEXT};font-size:16px;line-height:25px">'
+                f'{html.escape(sintesi)}</p>') if sintesi else ""
     coppie = [scheda(p, lingua, settimana, sito) for p in attuali]
     if rimandi:
         coppie.append(archivio(rimandi, lingua, settimana, sito))
@@ -396,6 +491,7 @@ a:focus-visible{{outline:2px solid #1F8DCC;outline-offset:2px}}
 {apertura}
 </td></tr>
 <tr><td class="pad" style="{STILE}padding:21px 24px 17px">
+{evidenza}
 <h2 style="margin:0 0 5px;color:{NAVY};font-size:22px;line-height:29px;font-weight:800;letter-spacing:-.6px">{t['sezione']}</h2>
 <p style="margin:0;font-size:14px;line-height:21px;color:{MUTED}">{html.escape(intro)}</p></td></tr>
 {''.join(blocchi)}
@@ -409,7 +505,7 @@ a:focus-visible{{outline:2px solid #1F8DCC;outline-offset:2px}}
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table></body></html>"""
-    semplice = "\n\n".join([oggetto, date, anteprima, intro, *testi,
+    semplice = "\n\n".join([oggetto, numero_edizione + " · " + date, sintesi, intro, *testi,
                             t["pulsante"] + "\n" + indice_url, t["note"],
                             t["piede"] + "\n" + t["revoca"] + " · {unsubscribe_url}"])
     return oggetto, corpo, semplice
